@@ -1573,7 +1573,7 @@ class Sniffer:
         Args:
             radio_nth: Index of the Crazyradio to use (ignored if `serial` is given)
             channel: Radio channel (0-125)
-            datarate: "250K", "1M" or "2M"
+            datarate: "1M" or "2M" (Crazyradio 2.0 does not support 250K)
             address: 5-byte address to listen on (pipe 0)
             address2: Optional second 5-byte address to listen on (pipe 1)
             serial: Open the Crazyradio with this serial number instead of by index

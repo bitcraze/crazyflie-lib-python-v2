@@ -58,7 +58,7 @@ class Args:
     channel: int = 80
     """Radio channel (0-125)"""
     datarate: str = "2M"
-    """Datarate: 250K, 1M or 2M"""
+    """Datarate: 1M or 2M"""
     address: str = "E7E7E7E7E7"
     """Address to listen on (5 bytes in hex)"""
     address2: str | None = None

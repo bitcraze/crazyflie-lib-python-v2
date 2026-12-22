@@ -45,6 +45,12 @@ class TestSnifferValidation:
             await Sniffer.open(datarate="3M")
 
     @pytest.mark.asyncio
+    async def test_open_250k_not_supported(self) -> None:
+        """open() should reject 250K, which Crazyradio 2.0 does not support"""
+        with pytest.raises(ValueError, match="250K is not supported"):
+            await Sniffer.open(datarate="250K")
+
+    @pytest.mark.asyncio
     async def test_open_address_wrong_length(self) -> None:
         """open() should reject addresses that are not 5 bytes"""
         with pytest.raises(ValueError, match="address must be exactly 5 bytes"):

@@ -49,11 +49,15 @@ fn parse_address(name: &str, address: &[u8]) -> PyResult<[u8; 5]> {
 
 fn parse_datarate(datarate: &str) -> PyResult<Datarate> {
     match datarate.to_ascii_uppercase().as_str() {
-        "250K" => Ok(Datarate::Dr250K),
         "1M" => Ok(Datarate::Dr1M),
         "2M" => Ok(Datarate::Dr2M),
+        // Crazyradio 2.0 has no 250K mode: the firmware keeps the current
+        // datarate, so the sniffer would silently capture at 1M or 2M.
+        "250K" => Err(PyValueError::new_err(
+            "Datarate 250K is not supported by Crazyradio 2.0: must be '1M' or '2M'",
+        )),
         _ => Err(PyValueError::new_err(format!(
-            "Invalid datarate '{datarate}': must be '250K', '1M' or '2M'"
+            "Invalid datarate '{datarate}': must be '1M' or '2M'"
         ))),
     }
 }
@@ -181,7 +185,7 @@ impl Sniffer {
     /// Args:
     ///     radio_nth: Index of the Crazyradio to use (ignored if `serial` is given)
     ///     channel: Radio channel (0-125)
-    ///     datarate: "250K", "1M" or "2M"
+    ///     datarate: "1M" or "2M" (Crazyradio 2.0 does not support 250K)
     ///     address: 5-byte address to listen on (pipe 0)
     ///     address2: Optional second 5-byte address to listen on (pipe 1)
     ///     serial: Open the Crazyradio with this serial number instead of by index
