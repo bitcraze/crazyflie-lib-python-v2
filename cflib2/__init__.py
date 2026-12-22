@@ -20,6 +20,6 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 """Crazyflie Python Library"""
 
-from cflib2._rust import Crazyflie, LinkContext
+from cflib2._rust import Crazyflie, LinkContext, Sniffer
 
-__all__ = ["Crazyflie", "LinkContext"]
+__all__ = ["Crazyflie", "LinkContext", "Sniffer"]
