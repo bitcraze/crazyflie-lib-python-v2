@@ -28,12 +28,14 @@ use pyo3::prelude::*;
 mod crazyflie;
 mod error;
 mod link_context;
+mod sniffer;
 pub mod subsystems;
 mod toc_cache;
 pub mod value;
 
 use crazyflie::Crazyflie;
 use link_context::LinkContext;
+use sniffer::{Sniffer, SnifferPacket};
 use subsystems::{
     Commander, Console, Log, LogBlock, LogData, LogStream, Param, PersistentParamState, Platform, AppChannel,
     Localization, ExternalPose, Lighthouse, LocoPositioning,
@@ -48,6 +50,8 @@ use toc_cache::{NoTocCache, InMemoryTocCache, FileTocCache};
 fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Crazyflie>()?;
     m.add_class::<LinkContext>()?;
+    m.add_class::<Sniffer>()?;
+    m.add_class::<SnifferPacket>()?;
     m.add_class::<Commander>()?;
     m.add_class::<Console>()?;
     m.add_class::<Log>()?;

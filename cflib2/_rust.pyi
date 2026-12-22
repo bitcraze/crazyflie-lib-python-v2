@@ -1536,6 +1536,115 @@ class ProtocolVersionNotSupportedError(CrazyflieError):
     ...
 
 @typing.final
+class Sniffer:
+    r"""
+    Passive packet sniffer using a Crazyradio 2.0
+
+    The radio listens continuously on one channel and datarate and reports
+    every valid ESB packet sent to `address` (pipe 0) or `address2` (pipe 1).
+    Packets in both directions are captured: the PC to Crazyflie packets and
+    the Crazyflie's acknowledgements.
+
+    The sniffer needs exclusive access to the dongle, so it cannot use a
+    radio that a `LinkContext` in the same process is using for a connection.
+    Use a second Crazyradio to sniff an active link. Requires Crazyradio 2.0
+    firmware 5.4 or later, the first with sniffer support.
+
+    Example:
+        sniffer = await Sniffer.open(channel=80, datarate="2M")
+        try:
+            async for packet in sniffer:
+                print(packet.pipe, packet.rssi_dbm, packet.payload.hex())
+        finally:
+            await sniffer.close()
+    """
+    @staticmethod
+    async def open(
+        radio_nth: builtins.int = 0,
+        channel: builtins.int = 80,
+        datarate: builtins.str = "2M",
+        address: typing.Optional[typing.Sequence[builtins.int]] = None,
+        address2: typing.Optional[typing.Sequence[builtins.int]] = None,
+        serial: typing.Optional[builtins.str] = None,
+    ) -> Sniffer:
+        r"""
+        Open a Crazyradio and start sniffing
+
+        Args:
+            radio_nth: Index of the Crazyradio to use (ignored if `serial` is given)
+            channel: Radio channel (0-125)
+            datarate: "250K", "1M" or "2M"
+            address: 5-byte address to listen on (pipe 0)
+            address2: Optional second 5-byte address to listen on (pipe 1)
+            serial: Open the Crazyradio with this serial number instead of by index
+
+        Returns:
+            A running Sniffer. Call `close()` when done to release the dongle.
+        """
+    async def next(self) -> SnifferPacket:
+        r"""
+        Wait for and return the next sniffed packet
+
+        Raises LinkError if the sniffer is closed or the dongle reports an error.
+        """
+    def __aiter__(self) -> Sniffer: ...
+    def __anext__(self) -> typing.Awaitable[SnifferPacket]: ...
+    async def send_broadcast(
+        self,
+        address: typing.Sequence[builtins.int],
+        data: typing.Sequence[builtins.int],
+    ) -> None:
+        r"""
+        Transmit a broadcast (no-ack) packet while sniffing
+
+        Uses the sniffer's channel and datarate. The radio leaves RX for about
+        1 ms while transmitting, so packets in that window are missed.
+
+        Args:
+            address: 5-byte destination address
+            data: Payload, 1 to 63 bytes
+        """
+    async def drop_count(self) -> builtins.int:
+        r"""
+        Number of packets the dongle dropped because the host did not read
+        them fast enough, counted since sniffing started
+        """
+    async def close(self) -> None:
+        r"""
+        Stop sniffing and release the Crazyradio
+
+        Any pending `next()` raises LinkError and `async for` loops end.
+        Calling `close()` more than once is allowed.
+        """
+
+@typing.final
+class SnifferPacket:
+    r"""
+    A packet captured in sniffer mode
+    """
+    @property
+    def rssi_dbm(self) -> builtins.int:
+        r"""
+        Received signal strength in dBm (negative, e.g. -60)
+        """
+    @property
+    def pipe(self) -> builtins.int:
+        r"""
+        Pipe the packet was received on: 0 for `address`, 1 for `address2`
+        """
+    @property
+    def timestamp_us(self) -> builtins.int:
+        r"""
+        Radio timestamp in microseconds since sniffing started (wraps every ~71 minutes)
+        """
+    @property
+    def payload(self) -> bytes:
+        r"""
+        Raw ESB payload (0 to 63 bytes)
+        """
+    def __repr__(self) -> builtins.str: ...
+
+@typing.final
 class Supervisor:
     r"""
     Supervisor subsystem
